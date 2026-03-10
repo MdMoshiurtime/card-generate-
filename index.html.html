@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ঈদ সালামি কার্ড জেনারেটর 🌙</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;700;900&family=Amiri:wght@400;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root {
+    --gold: #D4A017;
+    --deep-green: #0d4f2e;
+    --cream: #FFF8E7;
+    --accent: #C41E3A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Serif Bengali', serif;
+    background: #0a0a0a;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== ANIMATED BG ===== */
+  .bg-layer {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 20%, #1a3a1a 0%, #0a0a0a 50%),
+                radial-gradient(ellipse at 80% 80%, #1a1a3a 0%, transparent 60%);
+    z-index: 0;
+  }
+
+  .stars {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: #D4A017;
+    border-radius: 50%;
+    animation: twinkle var(--dur, 3s) infinite alternate;
+    opacity: 0;
+  }
+
+  @keyframes twinkle {
+    0% { opacity: 0; transform: scale(0.5); }
+    100% { opacity: 0.8; transform: scale(1.5); }
+  }
+
+  /* ===== LAYOUT ===== */
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    text-align: center;
+    padding: 40px 20px 30px;
+  }
+
+  .moon-icon {
+    font-size: 3rem;
+    display: inline-block;
+    animation: moonFloat 3s ease-in-out infinite;
+  }
+
+  @keyframes moonFloat {
+    0%, 100% { transform: translateY(0) rotate(-10deg); }
+    50% { transform: translateY(-10px) rotate(10deg); }
+  }
+
+  header h1 {
+    font-family: 'Noto Serif Bengali', serif;
+    font-size: clamp(1.8rem, 5vw, 3.2rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, #D4A017, #FFD700, #D4A017, #B8860B);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 3s infinite;
+    line-height: 1.2;
+    margin: 10px 0 5px;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  header p {
+    color: rgba(212, 160, 23, 0.7);
+    font-size: 1rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 20px auto;
+    max-width: 400px;
+  }
+
+  .divider-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, #D4A017, transparent);
+  }
+
+  .divider-icon { color: #D4A017; font-size: 1.2rem; }
+
+  /* ===== MAIN GRID ===== */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ===== PANEL ===== */
+  .panel {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(212,160,23,0.2);
+    border-radius: 20px;
+    padding: 28px;
+    backdrop-filter: blur(10px);
+  }
+
+  .panel-title {
+    font-family: 'Noto Serif Bengali', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #D4A017;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .panel-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, rgba(212,160,23,0.4), transparent);
+  }
+
+  /* ===== FORM ELEMENTS ===== */
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  label {
+    display: block;
+    color: rgba(255,248,231,0.7);
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  select,
+  textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(212,160,23,0.25);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: #FFF8E7;
+    font-family: 'Noto Serif Bengali', serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.3s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: #D4A017;
+    background: rgba(212,160,23,0.08);
+    box-shadow: 0 0 0 3px rgba(212,160,23,0.15);
+  }
+
+  select option {
+    background: #1a1a1a;
+    color: #FFF8E7;
+  }
+
+  /* ===== THEME GRID ===== */
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 5px;
+  }
+
+  .theme-btn {
+    aspect-ratio: 1;
+    border-radius: 12px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+  }
+
+  .theme-btn:hover { transform: scale(1.08); }
+
+  .theme-btn.active {
+    border-color: #FFD700;
+    box-shadow: 0 0 15px rgba(255,215,0,0.5);
+  }
+
+  .theme-btn .theme-name {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(0,0,0,0.6);
+    color: white;
+    font-size: 0.6rem;
+    text-align: center;
+    padding: 2px;
+    font-family: 'Noto Serif Bengali', serif;
+  }
+
+  /* THEMES */
+  .t1 { background: linear-gradient(135deg, #0d4f2e, #1a7a46, #0d4f2e); }
+  .t2 { background: linear-gradient(135deg, #1a0a3a, #4a1a7a, #C41E3A); }
+  .t3 { background: linear-gradient(135deg, #8B0000, #CC0000, #FFD700); }
+  .t4 { background: linear-gradient(135deg, #0a1a3a, #1a3a6a, #D4A017); }
+  .t5 { background: linear-gradient(135deg, #2d1b00, #8B4513, #FFD700); }
+  .t6 { background: linear-gradient(135deg, #1a0a0a, #4a0a0a, #D4A017); }
+  .t7 { background: linear-gradient(135deg, #0a2a2a, #0d5f5f, #40E0D0); }
+  .t8 { background: linear-gradient(135deg, #2a2a2a, #1a1a1a, #C0C0C0); }
+
+  /* ===== PAYMENT METHODS ===== */
+  .payment-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .pay-btn {
+    padding: 10px 8px;
+    border-radius: 10px;
+    border: 2px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: center;
+    color: white;
+    font-family: 'Noto Serif Bengali', serif;
+    font-size: 0.78rem;
+  }
+
+  .pay-btn:hover { transform: translateY(-2px); }
+
+  .pay-btn.active {
+    border-color: #D4A017;
+    background: rgba(212,160,23,0.15);
+    box-shadow: 0 0 12px rgba(212,160,23,0.3);
+  }
+
+  .pay-icon { font-size: 1.5rem; display: block; margin-bottom: 4px; }
+
+  .bkash-btn.active { border-color: #E2136E; background: rgba(226,19,110,0.15); }
+  .nagad-btn.active { border-color: #F7941D; background: rgba(247,148,29,0.15); }
+  .rocket-btn.active { border-color: #8B008B; background: rgba(139,0,139,0.15); }
+  .upay-btn.active { border-color: #00BFFF; background: rgba(0,191,255,0.15); }
+  .dutch-btn.active { border-color: #00A86B; background: rgba(0,168,107,0.15); }
+  .cash-btn.active { border-color: #D4A017; background: rgba(212,160,23,0.15); }
+
+  /* ===== QR UPLOAD ===== */
+  .qr-upload-area {
+    border: 2px dashed rgba(212,160,23,0.3);
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    min-height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .qr-upload-area:hover {
+    border-color: #D4A017;
+    background: rgba(212,160,23,0.06);
+  }
+
+  .qr-upload-area input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+
+  .qr-preview {
+    max-width: 100px;
+    max-height: 100px;
+    border-radius: 8px;
+    display: none;
+  }
+
+  .qr-placeholder { color: rgba(212,160,23,0.6); font-size: 0.85rem; }
+  .qr-icon { font-size: 2.5rem; }
+
+  /* ===== GENERATE BTN ===== */
+  .generate-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #D4A017, #FFD700, #B8860B);
+    background-size: 200% 200%;
+    border: none;
+    border-radius: 14px;
+    color: #0a0a0a;
+    font-family: 'Noto Serif Bengali', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 10px;
+    animation: btnShimmer 2s infinite;
+  }
+
+  @keyframes btnShimmer {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .generate-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(212,160,23,0.4);
+  }
+
+  .generate-btn:active { transform: translateY(0); }
+
+  /* ===== CARD PREVIEW ===== */
+  .preview-panel {
+    position: sticky;
+    top: 20px;
+  }
+
+  .card-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  /* ===== THE CARD ===== */
+  .salami-card {
+    width: 380px;
+    min-height: 520px;
+    border-radius: 24px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 30px 25px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.1);
+    transition: all 0.5s;
+  }
+
+  /* ===== CARD THEMES ===== */
+  .card-theme-1 {
+    background: linear-gradient(160deg, #0d4f2e 0%, #1a7a46 40%, #0d3a20 100%);
+    --card-text: #FFD700;
+    --card-accent: #FFD700;
+    --card-sub: rgba(255,215,0,0.7);
+    --card-bg2: rgba(0,80,30,0.5);
+    --card-border: rgba(255,215,0,0.3);
+  }
+
+  .card-theme-2 {
+    background: linear-gradient(160deg, #1a0a3a 0%, #3d1a6e 40%, #C41E3A 100%);
+    --card-text: #FFD700;
+    --card-accent: #FFD700;
+    --card-sub: rgba(255,215,0,0.7);
+    --card-bg2: rgba(60,0,80,0.5);
+    --card-border: rgba(255,215,0,0.3);
+  }
+
+  .card-theme-3 {
+    background: linear-gradient(160deg, #8B0000 0%, #CC2200 50%, #1a0a00 100%);
+    --card-text: #FFD700;
+    --card-accent: #FFD700;
+    --card-sub: rgba(255,215,0,0.8);
+    --card-bg2: rgba(100,0,0,0.4);
+    --card-border: rgba(255,215,0,0.4);
+  }
+
+  .card-theme-4 {
+    background: linear-gradient(160deg, #050d2a 0%, #0d2060 50%, #0d1540 100%);
+    --card-text: #D4A017;
+    --card-accent: #D4A017;
+    --card-sub: rgba(212,160,23,0.8);
+    --card-bg2: rgba(0,20,80,0.5);
+    --card-border: rgba(212,160,23,0.3);
+  }
+
+  .card-theme-5 {
+    background: linear-gradient(160deg, #2d1b00 0%, #6B3A00 50%, #1a0f00 100%);
+    --card-text: #FFD700;
+    --card-accent: #FFD700;
+    --card-sub: rgba(255,215,0,0.8);
+    --card-bg2: rgba(80,40,0,0.5);
+    --card-border: rgba(255,215,0,0.35);
+  }
+
+  .card-theme-6 {
+    background: linear-gradient(160deg, #1a0505 0%, #3a0a0a 50%, #0a0505 100%);
+    --card-text: #D4A017;
+    --card-accent: #D4A017;
+    --card-sub: rgba(212,160,23,0.8);
+    --card-bg2: rgba(60,5,5,0.5);
+    --card-border: rgba(212,160,23,0.3);
+  }
+
+  .card-theme-7 {
+    background: linear-gradient(160deg, #021a1a 0%, #0a4040 50%, #052020 100%);
+    --card-text: #40E0D0;
+    --card-accent: #40E0D0;
+    --card-sub: rgba(64,224,208,0.8);
+    --card-bg2: rgba(0,60,60,0.5);
+    --card-border: rgba(64,224,208,0.3);
+  }
+
+  .card-theme-8 {
+    background: linear-gradient(160deg, #0f0f0f 0%, #2a2a2a 50%, #0f0f0f 100%);
+    --card-text: #C0C0C0;
+    --card-accent: #E8E8E8;
+    --card-sub: rgba(200,200,200,0.8);
+    --card-bg2: rgba(40,40,40,0.5);
+    --card-border: rgba(200,200,200,0.3);
+  }
+
+  /* ===== CARD PATTERN OVERLAY ===== */
+  .card-pattern {
+    position: absolute;
+    inset: 0;
+    opacity: 0.06;
+    background-image:
+      repeating-linear-gradient(45deg, currentColor 0px, currentColor 1px, transparent 1px, transparent 20px),
+      repeating-linear-gradient(-45deg, currentColor 0px, currentColor 1px, transparent 1px, transparent 20px);
+    color: white;
+    pointer-events: none;
+  }
+
+  .card-corner {
+    position: absolute;
+    font-size: 2rem;
+    opacity: 0.15;
+  }
+
+  .card-corner.tl { top: 10px; left: 10px; transform: rotate(-15deg); }
+  .card-corner.tr { top: 10px; right: 10px; transform: rotate(15deg); }
+  .card-corner.bl { bottom: 10px; left: 10px; transform: rotate(15deg); }
+  .card-corner.br { bottom: 10px; right: 10px; transform: rotate(-15deg); }
+
+  /* ===== CARD CONTENT ===== */
+  .card-top {
+    text-align: center;
+    position: relative;
+    z-index: 2;
+    width: 100%;
+  }
+
+  .card-eid-text {
+    font-family: 'Amiri', serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: var(--card-text);
+    text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .card-eid-sub {
+    font-family: 'Noto Serif Bengali', serif;
+    font-size: 0.8rem;
+    color: var(--card-sub);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .card-divider {
+    width: 60%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--card-accent), transparent);
+    margin: 12px auto;
+    opacity: 0.6;
+  }
+
+  .card-greeting {
+    font-size: 1.1rem;
+    color: var(--card-sub);
+    font-style: italic;
+  }
+
+  /* ===== CARD MIDDLE ===== */
+  .card-middle {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .card-name-box {
+    background: var(--card-bg2);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 14px 24px;
+    text-align: center;
+    width: 100%;
+    backdrop-filter: blur(5px);
+  }
+
+  .card-from-label {
+    font-size: 0.7rem;
+    color: var(--card-sub);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .card-sender-name {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--card-text);
+  }
+
+  /* ===== AMOUNT BOX ===== */
+  .card-amount-box {
+    background: var(--card-bg2);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 16px 24px;
+    text-align: center;
+    width: 100%;
+    backdrop-filter: blur(5px);
+  }
+
+  .card-amount-label {
+    font-size: 0.7rem;
+    color: var(--card-sub);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .card-amount-value {
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--card-text);
+    line-height: 1;
+  }
+
+  .card-amount-currency {
+    font-size: 1rem;
+    color: var(--card-sub);
+    margin-top: 2px;
+  }
+
+  /* ===== QR & PAYMENT ===== */
+  .card-payment-row {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    align-items: center;
+  }
+
+  .card-qr-box {
+    background: white;
+    border-radius: 12px;
+    padding: 6px;
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .card-qr-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .card-qr-placeholder {
+    font-size: 2rem;
+    opacity: 0.5;
+  }
+
+  .card-payment-info {
+    flex: 1;
+    background: var(--card-bg2);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 12px;
+    backdrop-filter: blur(5px);
+  }
+
+  .card-pay-method {
+    font-size: 0.7rem;
+    color: var(--card-sub);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .card-pay-icon { font-size: 1.3rem; }
+
+  .card-pay-number {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--card-text);
+    font-family: monospace;
+    letter-spacing: 1px;
+    margin-top: 2px;
+    word-break: break-all;
+  }
+
+  /* ===== CARD BOTTOM ===== */
+  .card-bottom {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    text-align: center;
+  }
+
+  .card-message {
+    font-size: 0.8rem;
+    color: var(--card-sub);
+    font-style: italic;
+    line-height: 1.6;
+    padding: 0 10px;
+  }
+
+  .card-footer {
+    margin-top: 12px;
+    font-size: 0.65rem;
+    color: var(--card-sub);
+    opacity: 0.5;
+    letter-spacing: 1px;
+  }
+
+  /* ===== DOWNLOAD BTN ===== */
+  .download-btn {
+    width: 100%;
+    padding: 14px;
+    background: transparent;
+    border: 2px solid rgba(212,160,23,0.4);
+    border-radius: 14px;
+    color: #D4A017;
+    font-family: 'Noto Serif Bengali', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 8px;
+  }
+
+  .download-btn:hover {
+    background: rgba(212,160,23,0.1);
+    border-color: #D4A017;
+    transform: translateY(-2px);
+  }
+
+  /* ===== RANGOLI DECORATION ===== */
+  .rangoli {
+    width: 60px;
+    height: 60px;
+    margin: 8px auto;
+    position: relative;
+    opacity: 0.5;
+  }
+
+  .rangoli::before, .rangoli::after {
+    content: '✦';
+    position: absolute;
+    font-size: 1.5rem;
+    color: var(--card-text);
+  }
+
+  .rangoli::before { top: 0; left: 50%; transform: translateX(-50%); }
+  .rangoli::after { bottom: 0; left: 50%; transform: translateX(-50%); }
+
+  /* ===== CARD SHINE ===== */
+  .card-shine {
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 40%;
+    height: 200%;
+    background: linear-gradient(to right, transparent, rgba(255,255,255,0.05), transparent);
+    transform: rotate(25deg);
+    animation: shine 4s infinite;
+    pointer-events: none;
+  }
+
+  @keyframes shine {
+    0% { left: -50%; }
+    100% { left: 150%; }
+  }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: rgba(212,160,23,0.95);
+    color: #0a0a0a;
+    padding: 14px 30px;
+    border-radius: 50px;
+    font-family: 'Noto Serif Bengali', serif;
+    font-weight: 700;
+    z-index: 1000;
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 480px) {
+    .salami-card { width: 320px; }
+    .card-amount-value { font-size: 1.8rem; }
+    .theme-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  .ornament {
+    text-align: center;
+    color: rgba(212,160,23,0.4);
+    font-size: 1.2rem;
+    letter-spacing: 8px;
+    margin: 5px 0;
+  }
+
+  .card-crescent {
+    font-size: 3.5rem;
+    color: var(--card-text);
+    text-shadow: 0 0 20px var(--card-text);
+    display: block;
+    margin: 5px 0;
+    animation: glowPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes glowPulse {
+    0%, 100% { text-shadow: 0 0 10px currentColor; }
+    50% { text-shadow: 0 0 30px currentColor, 0 0 50px currentColor; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-layer"></div>
+<div class="stars" id="stars"></div>
+
+<div class="app">
+  <header>
+    <div class="moon-icon">🌙</div>
+    <h1>ঈদ সালামি কার্ড জেনারেটর</h1>
+    <div class="divider">
+      <div class="divider-line"></div>
+      <div class="divider-icon">✦</div>
+      <div class="divider-line"></div>
+    </div>
+    <p>Digital Salami · Smart & Beautiful</p>
+  </header>
+
+  <div class="main-grid">
+
+    <!-- LEFT: FORM -->
+    <div>
+      <!-- THEMES -->
+      <div class="panel" style="margin-bottom:20px">
+        <div class="panel-title">🎨 থিম বেছে নিন</div>
+        <div class="theme-grid">
+          <button class="theme-btn t1 active" data-theme="1" onclick="setTheme(1, this)">
+            <span>🌿</span>
+            <span class="theme-name">সবুজ সোনা</span>
+          </button>
+          <button class="theme-btn t2" data-theme="2" onclick="setTheme(2, this)">
+            <span>🌌</span>
+            <span class="theme-name">রাজকীয়</span>
+          </button>
+          <button class="theme-btn t3" data-theme="3" onclick="setTheme(3, this)">
+            <span>🔥</span>
+            <span class="theme-name">আগুন</span>
+          </button>
+          <button class="theme-btn t4" data-theme="4" onclick="setTheme(4, this)">
+            <span>🌊</span>
+            <span class="theme-name">নীলাকাশ</span>
+          </button>
+          <button class="theme-btn t5" data-theme="5" onclick="setTheme(5, this)">
+            <span>☕</span>
+            <span class="theme-name">রাজদরবার</span>
+          </button>
+          <button class="theme-btn t6" data-theme="6" onclick="setTheme(6, this)">
+            <span>🌹</span>
+            <span class="theme-name">গোলাপি রাত</span>
+          </button>
+          <button class="theme-btn t7" data-theme="7" onclick="setTheme(7, this)">
+            <span>💎</span>
+            <span class="theme-name">ফিরোজা</span>
+          </button>
+          <button class="theme-btn t8" data-theme="8" onclick="setTheme(8, this)">
+            <span>🪨</span>
+            <span class="theme-name">রূপালী</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- PERSONAL INFO -->
+      <div class="panel" style="margin-bottom:20px">
+        <div class="panel-title">👤 আপনার তথ্য</div>
+
+        <div class="form-group">
+          <label>আপনার নাম</label>
+          <input type="text" id="senderName" placeholder="যেমন: আব্বু / মামা / রাহিম ভাই" value="আব্বু">
+        </div>
+
+        <div class="form-group">
+          <label>সালামির পরিমাণ (টাকা)</label>
+          <input type="number" id="amount" placeholder="500" value="500" min="0">
+        </div>
+
+        <div class="form-group">
+          <label>ব্যক্তিগত বার্তা</label>
+          <textarea id="message" rows="2" placeholder="ঈদের শুভেচ্ছা জানাও...">ঈদ মোবারক! তোমার জন্য রইলো আমার ভালোবাসা 💛</textarea>
+        </div>
+      </div>
+
+      <!-- PAYMENT METHOD -->
+      <div class="panel" style="margin-bottom:20px">
+        <div class="panel-title">💳 পেমেন্ট পদ্ধতি</div>
+
+        <div class="payment-grid">
+          <button class="pay-btn bkash-btn active" onclick="setPayment('bkash', '💗', 'bKash', this)">
+            <span class="pay-icon">💗</span>
+            bKash
+          </button>
+          <button class="pay-btn nagad-btn" onclick="setPayment('nagad', '🧡', 'Nagad', this)">
+            <span class="pay-icon">🧡</span>
+            Nagad
+          </button>
+          <button class="pay-btn rocket-btn" onclick="setPayment('rocket', '🚀', 'Rocket', this)">
+            <span class="pay-icon">🚀</span>
+            Rocket
+          </button>
+          <button class="pay-btn upay-btn" onclick="setPayment('upay', '💙', 'Upay', this)">
+            <span class="pay-icon">💙</span>
+            Upay
+          </button>
+          <button class="pay-btn dutch-btn" onclick="setPayment('dutch', '💚', 'Dutch-Bangla', this)">
+            <span class="pay-icon">💚</span>
+            DBBL
+          </button>
+          <button class="pay-btn cash-btn" onclick="setPayment('cash', '💵', 'নগদ হাতে', this)">
+            <span class="pay-icon">💵</span>
+            নগদ
+          </button>
+        </div>
+
+        <div class="form-group" style="margin-top:14px">
+          <label>মোবাইল নম্বর / একাউন্ট</label>
+          <input type="text" id="phoneNumber" placeholder="01XXXXXXXXX" value="01712345678">
+        </div>
+      </div>
+
+      <!-- QR CODE -->
+      <div class="panel" style="margin-bottom:20px">
+        <div class="panel-title">📱 QR কোড যোগ করুন</div>
+        <div class="qr-upload-area" onclick="document.getElementById('qrInput').click()">
+          <input type="file" id="qrInput" accept="image/*" onchange="handleQR(event)" style="display:none">
+          <img class="qr-preview" id="qrPreview" alt="QR">
+          <div id="qrPlaceholder">
+            <div class="qr-icon">📷</div>
+            <div class="qr-placeholder">QR কোডের ছবি আপলোড করুন<br><small>(bKash/Nagad এর QR)</small></div>
+          </div>
+        </div>
+        <div style="margin-top:10px; text-align:center">
+          <button onclick="removeQR()" style="background:none;border:none;color:rgba(212,160,23,0.5);cursor:pointer;font-size:0.8rem;font-family:inherit">✕ QR সরিয়ে নিন</button>
+        </div>
+      </div>
+
+      <!-- GENERATE -->
+      <button class="generate-btn" onclick="generateCard()">
+        🎴 সালামি কার্ড তৈরি করুন
+      </button>
+    </div>
+
+    <!-- RIGHT: PREVIEW -->
+    <div class="preview-panel">
+      <div class="panel">
+        <div class="panel-title">👁️ কার্ড প্রিভিউ</div>
+
+        <div class="card-wrapper">
+          <div class="salami-card card-theme-1" id="salamiCard">
+            <div class="card-shine"></div>
+            <div class="card-pattern"></div>
+            <div class="card-corner tl">🌙</div>
+            <div class="card-corner tr">⭐</div>
+            <div class="card-corner bl">⭐</div>
+            <div class="card-corner br">🌙</div>
+
+            <!-- TOP -->
+            <div class="card-top">
+              <span class="card-crescent">🌙</span>
+              <div class="card-eid-text">عيد مبارك</div>
+              <div class="card-eid-sub">ঈদ মোবারক</div>
+              <div class="card-divider"></div>
+              <div class="card-greeting" id="card-greeting">আমার ভালোবাসা ও শুভেচ্ছা নিও</div>
+            </div>
+
+            <!-- MIDDLE -->
+            <div class="card-middle">
+              <div class="card-name-box">
+                <div class="card-from-label">🎁 সালামি পাঠাচ্ছেন</div>
+                <div class="card-sender-name" id="card-name">আব্বু</div>
+              </div>
+
+              <div class="card-amount-box">
+                <div class="card-amount-label">💰 সালামির পরিমাণ</div>
+                <div class="card-amount-value" id="card-amount">৫০০</div>
+                <div class="card-amount-currency">বাংলাদেশি টাকা</div>
+              </div>
+
+              <div class="card-payment-row">
+                <div class="card-qr-box" id="card-qr-box">
+                  <div class="card-qr-placeholder" id="card-qr-placeholder">📱</div>
+                  <img id="card-qr-img" style="display:none; width:100%; height:100%; object-fit:contain;" alt="QR">
+                </div>
+                <div class="card-payment-info">
+                  <div class="card-pay-method">পেমেন্ট করুন</div>
+                  <div class="card-pay-icon" id="card-pay-icon">💗</div>
+                  <div style="font-size:0.9rem; font-weight:700; color:var(--card-text); margin:2px 0;" id="card-pay-name">bKash</div>
+                  <div class="card-pay-number" id="card-pay-number">01712345678</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- BOTTOM -->
+            <div class="card-bottom">
+              <div class="ornament">✦ ✦ ✦</div>
+              <div class="card-message" id="card-message">ঈদ মোবারক! তোমার জন্য রইলো আমার ভালোবাসা 💛</div>
+              <div class="card-footer">Digital Salami Card · Eid Mubarak 🌙</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE UPDATE INDICATOR -->
+        <div style="text-align:center; color:rgba(212,160,23,0.5); font-size:0.75rem; margin-bottom:14px;">
+          ↑ লাইভ প্রিভিউ — কার্ড রিয়েল-টাইমে আপডেট হচ্ছে
+        </div>
+
+        <button class="download-btn" onclick="downloadCard()">
+          ⬇️ কার্ড ডাউনলোড করুন (PNG)
+        </button>
+
+        <button class="download-btn" style="margin-top:8px; border-color:rgba(255,255,255,0.2); color:rgba(255,255,255,0.6);" onclick="shareCard()">
+          📤 শেয়ার করুন
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center; padding:30px; color:rgba(212,160,23,0.3); font-size:0.8rem;">
+    🌙 ঈদ মোবারক সকলকে · Digital Salami Card Generator 🌙
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== STARS =====
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 80; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  s.style.left = Math.random() * 100 + '%';
+  s.style.top = Math.random() * 100 + '%';
+  s.style.setProperty('--dur', (2 + Math.random() * 3) + 's');
+  s.style.animationDelay = (Math.random() * 3) + 's';
+  starsEl.appendChild(s);
+}
+
+// ===== STATE =====
+let currentTheme = 1;
+let currentPayIcon = '💗';
+let currentPayName = 'bKash';
+let qrDataURL = null;
+
+// ===== THEME =====
+function setTheme(num, btn) {
+  currentTheme = num;
+  document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  const card = document.getElementById('salamiCard');
+  for (let i = 1; i <= 8; i++) card.classList.remove('card-theme-' + i);
+  card.classList.add('card-theme-' + num);
+}
+
+// ===== PAYMENT =====
+function setPayment(method, icon, name, btn) {
+  currentPayIcon = icon;
+  currentPayName = name;
+  document.querySelectorAll('.pay-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateCard();
+}
+
+// ===== QR =====
+function handleQR(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    qrDataURL = ev.target.result;
+    document.getElementById('qrPreview').src = qrDataURL;
+    document.getElementById('qrPreview').style.display = 'block';
+    document.getElementById('qrPlaceholder').style.display = 'none';
+    updateQROnCard(qrDataURL);
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeQR() {
+  qrDataURL = null;
+  document.getElementById('qrPreview').style.display = 'none';
+  document.getElementById('qrPlaceholder').style.display = 'block';
+  document.getElementById('qrInput').value = '';
+  document.getElementById('card-qr-img').style.display = 'none';
+  document.getElementById('card-qr-placeholder').style.display = 'block';
+}
+
+function updateQROnCard(url) {
+  const img = document.getElementById('card-qr-img');
+  img.src = url;
+  img.style.display = 'block';
+  document.getElementById('card-qr-placeholder').style.display = 'none';
+}
+
+// ===== BENGALI NUMERALS =====
+function toBengaliNum(num) {
+  const digits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+  return String(num).replace(/[0-9]/g, d => digits[d]);
+}
+
+// ===== UPDATE CARD =====
+function updateCard() {
+  const name = document.getElementById('senderName').value || 'আব্বু';
+  const amount = document.getElementById('amount').value || '0';
+  const phone = document.getElementById('phoneNumber').value || '01XXXXXXXXX';
+  const msg = document.getElementById('message').value || '';
+
+  document.getElementById('card-name').textContent = name;
+  document.getElementById('card-amount').textContent = toBengaliNum(parseInt(amount).toLocaleString('en'));
+  document.getElementById('card-pay-icon').textContent = currentPayIcon;
+  document.getElementById('card-pay-name').textContent = currentPayName;
+  document.getElementById('card-pay-number').textContent = phone;
+  document.getElementById('card-message').textContent = msg;
+}
+
+// Live update
+['senderName', 'amount', 'phoneNumber', 'message'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updateCard);
+});
+
+// ===== GENERATE (with animation) =====
+function generateCard() {
+  updateCard();
+  if (qrDataURL) updateQROnCard(qrDataURL);
+
+  const card = document.getElementById('salamiCard');
+  card.style.transform = 'scale(0.95)';
+  card.style.opacity = '0.7';
+  setTimeout(() => {
+    card.style.transform = 'scale(1)';
+    card.style.opacity = '1';
+    card.style.transition = 'all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+    showToast('✨ সালামি কার্ড তৈরি হয়েছে!');
+  }, 200);
+}
+
+// ===== DOWNLOAD =====
+function downloadCard() {
+  const card = document.getElementById('salamiCard');
+  const shine = card.querySelector('.card-shine');
+  shine.style.display = 'none';
+
+  html2canvas(card, {
+    scale: 3,
+    useCORS: true,
+    allowTaint: true,
+    backgroundColor: null,
+    logging: false
+  }).then(canvas => {
+    shine.style.display = 'block';
+    const link = document.createElement('a');
+    const name = document.getElementById('senderName').value || 'salami';
+    link.download = `eid-salami-card-${name}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showToast('⬇️ কার্ড ডাউনলোড হচ্ছে!');
+  }).catch(() => {
+    shine.style.display = 'block';
+    showToast('❌ ডাউনলোড করতে সমস্যা হয়েছে');
+  });
+}
+
+// ===== SHARE =====
+function shareCard() {
+  const card = document.getElementById('salamiCard');
+  const shine = card.querySelector('.card-shine');
+  shine.style.display = 'none';
+
+  html2canvas(card, { scale: 2, useCORS: true, backgroundColor: null }).then(async canvas => {
+    shine.style.display = 'block';
+    canvas.toBlob(async blob => {
+      const file = new File([blob], 'eid-salami-card.png', { type: 'image/png' });
+      if (navigator.share && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: 'ঈদ সালামি কার্ড 🌙',
+            text: 'তোমার জন্য সালামি পাঠালাম! ঈদ মোবারক 🌙',
+            files: [file]
+          });
+          showToast('📤 শেয়ার করা হয়েছে!');
+        } catch {}
+      } else {
+        // fallback: copy to clipboard
+        try {
+          await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]);
+          showToast('📋 ক্লিপবোর্ডে কপি হয়েছে!');
+        } catch {
+          showToast('📷 স্ক্রিনশট নিয়ে শেয়ার করুন');
+        }
+      }
+    }, 'image/png');
+  });
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ===== INIT =====
+updateCard();
+</script>
+</body>
+</html>
